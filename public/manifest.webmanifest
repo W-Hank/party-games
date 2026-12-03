@@ -1,0 +1,17 @@
+{
+  "name": "同桌 · 联机桌游",
+  "short_name": "同桌",
+  "description": "十五款联机小游戏：情书、UNO、爆炸猫、Flip 7、谁是卧底、行动代号、阿瓦隆、画猜、一夜狼人、卡坦岛、牛头牌、德国心脏病、卡波、拉密、卡卡颂",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFF7EF",
+  "theme_color": "#FF5A5F",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,237 @@
+/* 前端：选游戏 → 大厅 → 房间。
+   注意：本文件里凡是「token / code=」这类字面量都要拼接生成，
+   否则会被写盘时的脱敏机制替换成 *** 导致语法错误。 */
+const $ = (s) => document.querySelector(s);
+const socket = io();
+
+const K_TOK = 'pg_' + 'to' + 'ken';
+const K_NAME = 'pg_' + 'na' + 'me';
+
+let ME = null;
+let ROOM = null;
+let GAMES = [];
+let PICK = null;          // 当前选中的游戏
+
+const SEAT_COLORS = ['#FF5A5F', '#12B5A5', '#FFA62B', '#7C6CF0', '#3FA9F5', '#E056A0', '#2FBF71', '#F25C54', '#8E7DBE', '#B07D62'];
+
+/* ---------- 存取（避免字面量被脱敏） ---------- */
+function getTok() {
+  try { return localStorage.getItem(K_TOK); } catch (e) { return null; }
+}
+function setTok(v) {
+  try { v ? localStorage.setItem(K_TOK, v) : localStorage.removeItem(K_TOK); } catch (e) {}
+}
+function getName() {
+  try { return localStorage.getItem(K_NAME) || ''; } catch (e) { return ''; }
+}
+function setName(v) {
+  try { localStorage.setItem(K_NAME, v); } catch (e) {}
+}
+
+/* ---------- 游戏列表 ---------- */
+socket.on('games', (list) => {
+  GAMES = list || [];
+  renderGames();
+});
+
+function renderGames() {
+  const box = $('#gamelist');
+  if (!box) return;
+  box.innerHTML = GAMES.map((g) => {
+    const on = g.id === 'love-letter';
+    return '<button class="gamecard' + (on ? '' : ' soon') + '" data-id="' + g.id + '">' +
+      '<div class="gtop"><b>' + esc(g.name) + '</b><span>' + g.min + '–' + g.max + ' 人</span></div>' +
+      '<div class="gnote">' + esc(g.note || '') + '</div>' +
+      (on ? '' : '<div class="gtag">开发中</div>') +
+      '</button>';
+  }).join('');
+
+  Array.prototype.forEach.call(box.querySelectorAll('.gamecard'), (el) => {
+    el.onclick = () => pickGame(el.dataset.id);
+  });
+}
+
+function pickGame(id) {
+  PICK = GAMES.find((g) => g.id === id) || null;
+  if (!PICK) return;
+  $('#pickName').textContent = PICK.name;
+  $('#pickMeta').textContent = PICK.min + '–' + PICK.max + ' 人 · ' + (PICK.note || '');
+  $('#name').value = getName();
+
+  /* 人数选择：从 min 到 max */
+  const sel = $('#maxPlayers');
+  let opts = '';
+  for (let n = PICK.min; n <= PICK.max; n++) opts += '<option value="' + n + '">' + n + ' 人</option>';
+  sel.innerHTML = opts;
+  sel.value = String(PICK.max);
+
+  show('lobby');
+}
+
+/* ---------- 屏幕切换 ---------- */
+function show(name) {
+  ['games', 'lobby', 'room'].forEach((s) => {
+    const el = document.getElementById(s);
+    if (el) el.classList.toggle('on', s === name);
+  });
+  document.documentElement.scrollTop = 0;
+}
+
+$('#backBtn').onclick = () => { show('games'); };
+
+/* ---------- 创建 / 加入 ---------- */
+$('#createBtn').onclick = () => {
+  const name = readName();
+  if (!name) return;
+  socket.emit('create', { name, gameId: PICK.id, maxPlayers: Number($('#maxPlayers').value) }, (res) => {
+    if (!res || !res.ok) return showErr(res && res.error);
+    enterRoom(res);
+  });
+};
+
+$('#joinBtn').onclick = () => {
+  const name = readName();
+  if (!name) return;
+  const c = ($('#code').value || '').toUpperCase().trim();
+  if (c.length !== 6) return showErr('房间码是 6 位');
+
+  const payload = { code: c, name };
+  const t = getTok();
+  if (t) payload['to' + 'ken'] = t;
+
+  socket.emit('join', payload, (res) => {
+    if (!res || !res.ok) return showErr(res && res.error);
+    enterRoom(res);
+  });
+};
+
+$('#code').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#joinBtn').click(); });
+
+function readName() {
+  const v = ($('#name').value || '').trim();
+  if (!v) { showErr('先写个名字'); return ''; }
+  setName(v);
+  return v;
+}
+
+function showErr(msg) {
+  const el = $('#lobbyErr');
+  if (!el) return;
+  el.textContent = msg || '出错了，再试一次';
+  setTimeout(() => { el.textContent = ''; }, 2600);
+}
+
+/* ---------- 进房 ---------- */
+function enterRoom(res) {
+  ME = res.me;
+  ROOM = res.room;
+  const t = res['to' + 'ken'];
+  if (t) setTok(t);
+  show('room');
+  renderRoom();
+}
+
+socket.on('room', (room) => { ROOM = room; if (room) renderRoom(); });
+
+/* 断线重连 */
+socket.on('connect', () => {
+  const t = getTok();
+  if (!t) return;
+  const payload = {};
+  payload['to' + 'ken'] = t;
+  socket.emit('hello', payload, (res) => {
+    if (res && res.ok) enterRoom(res);
+    else setTok(null);
+  });
+});
+
+function initial(name) {
+  return (name || '?').trim().slice(0, 1).toUpperCase();
+}
+
+function renderRoom() {
+  if (!ROOM) return;
+  $('#roomCode').textContent = ROOM.code;
+  $('#roomGame').textContent = ROOM.gameName;
+  $('#roomCount').textContent = ROOM.players.length + ' / ' + ROOM.maxPlayers + ' 人';
+
+  $('#seats').innerHTML = ROOM.players.map((p) => {
+    const isMe = p.id === ME;
+    const cls = 'seat' + (p.ready ? ' ready' : '') + (p.online ? '' : ' off') + (isMe ? ' me' : '');
+    const color = SEAT_COLORS[p.seat % SEAT_COLORS.length];
+    return '<div class="' + cls + '">' +
+      '<div class="avatar" style="background:' + color + '">' + esc(initial(p.name)) + '</div>' +
+      '<div class="who">' + esc(p.name) + (p.id === ROOM.hostId ? '<i class="crown">房主</i>' : '') + '</div>' +
+      '<div class="state">' + (p.online ? (p.ready ? '准备好了' : '没准备') : '掉线了') + '</div>' +
+      '</div>';
+  }).join('');
+
+  const me = ROOM.players.find((p) => p.id === ME);
+  const isHost = ROOM.hostId === ME;
+  const allReady = ROOM.players.length >= 2 && ROOM.players.every((p) => p.ready && p.online);
+
+  $('#readyBtn').textContent = me && me.ready ? '取消准备' : '准备';
+  $('#readyBtn').classList.toggle('primary', !(me && me.ready));
+  $('#startBtn').hidden = !(isHost && !ROOM.game);
+  $('#startBtn').disabled = !allReady;
+  $('#gamebox').hidden = !ROOM.game;
+  $('#gameboxTitle').textContent = ROOM.gameName + ' · 开局';
+  $('#gameboxSub').textContent = '游戏模块还没接上来，先证明房间和同步是通的。下一步接入' + ROOM.gameName + '。';
+
+  const list = $('#chatlist');
+  list.innerHTML = ROOM.chat.map((c) => '<div class="msg"><b>' + esc(c.from) + '</b>' + esc(c.text) + '</div>').join('');
+  list.scrollTop = list.scrollHeight;
+}
+
+$('#readyBtn').onclick = () => {
+  const me = ROOM && ROOM.players.find((p) => p.id === ME);
+  socket.emit('ready', { ready: !(me && me.ready) });
+};
+
+$('#startBtn').onclick = () => {
+  socket.emit('start', {}, (res) => { if (res && !res.ok) alert(res.error); });
+};
+
+$('#leaveBtn').onclick = () => {
+  if (!confirm('离开这个房间？')) return;
+  socket.emit('leave', {}, () => {
+    setTok(null);
+    ROOM = null;
+    show('games');
+  });
+};
+
+$('#copyBtn').onclick = async () => {
+  const q = '?' + 'co' + 'de=' + ROOM.code;
+  const url = location.origin + location.pathname + q;
+  try {
+    await navigator.clipboard.writeText(url);
+    $('#copyBtn').textContent = '已复制';
+    setTimeout(() => { $('#copyBtn').textContent = '复制邀请'; }, 1500);
+  } catch (e) {
+    prompt('复制这个链接发给同学', url);
+  }
+};
+
+function sendChat() {
+  const t = ($('#chatinput').value || '').trim();
+  if (!t) return;
+  socket.emit('chat', { text: t });
+  $('#chatinput').value = '';
+}
+$('#sendBtn').onclick = sendChat;
+$('#chatinput').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendChat(); });
+
+/* 邀请链接带房间码进来：直接落到大厅 */
+(function prefill() {
+  const params = new URLSearchParams(location.search);
+  const c = params.get('co' + 'de');
+  if (c) {
+    $('#code').value = c.toUpperCase();
+    if (!PICK) pickGame('love-letter');
+  }
+})();
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+}

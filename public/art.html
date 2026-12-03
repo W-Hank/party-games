@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>情书八张 · 四套画风 · 同桌</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+  body{margin:0;padding:16px 12px 36px;background:#FFF7EF;color:#2A2320;
+       font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  h1{font-size:18px;margin:0 0 4px}
+  .sub{font-size:12px;color:#8a8078;margin:0 0 12px;line-height:1.6}
+  h2{font-size:13.5px;margin:16px 0 6px}
+  h2 span{font-size:11px;color:#8a8078;font-weight:600;margin-left:6px}
+  .row58{display:flex;gap:5px;margin:4px 0 6px}
+  .row58 img{width:52px;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .art{border-radius:9px;overflow:hidden;background:#fff;box-shadow:0 5px 14px rgba(74,52,32,.12)}
+  .art img{width:100%;display:block;aspect-ratio:8/11;object-fit:cover}
+  .cap{font-size:9.5px;color:#8a8078;padding:3px 2px;text-align:center;font-weight:700}
+  .back{display:inline-block;margin-bottom:10px;font-size:12.5px;color:#12B5A5;text-decoration:none;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="/">‹ 回游戏列表</a>
+<h1>情书 8 张 · 四套画风</h1>
+<p class="sub">统一构图：头肩半身、居中、四分之三侧面、同一比例。上面一排是 52px 缩略（手牌实际大小）。</p>
+
+<h2>油画<span>厚涂 · 侧光 · 暗金褐</span></h2>
+<div class="row58" id="t-painterly"></div>
+<div class="grid" id="g-painterly"></div>
+
+<h2>墨线<span>黑剪影 · 冷灰 · 大留白</span></h2>
+<div class="row58" id="t-inkdark"></div>
+<div class="grid" id="g-inkdark"></div>
+
+<h2>平涂插画<span>干净色块 · 柔和高光 · 鼠尾草+灰粉</span></h2>
+<div class="row58" id="t-flatcolor"></div>
+<div class="grid" id="g-flatcolor"></div>
+
+<h2>双色印刷<span>硬边阴影 · 墨蓝+骨白+铁锈</span></h2>
+<div class="row58" id="t-noir"></div>
+<div class="grid" id="g-noir"></div>
+
+<script>
+var SLUGS = [['ll-01','守卫'],['ll-02','神父'],['ll-03','男爵'],['ll-04','侍女'],
+             ['ll-05','王子'],['ll-06','国王'],['ll-07','伯爵夫人'],['ll-08','公主']];
+function fill(prefix, dir) {
+  document.getElementById('t-' + prefix).innerHTML = SLUGS.map(function (s) {
+    return '<img src="/assets/cards/' + dir + s[0] + '.png?v=5" alt="">';
+  }).join('');
+  document.getElementById('g-' + prefix).innerHTML = SLUGS.map(function (s) {
+    return '<div class="art"><img src="/assets/cards/' + dir + s[0] + '.png?v=5" alt="">' +
+      '<div class="cap">' + s[1] + '</div></div>';
+  }).join('');
+}
+['painterly','inkdark','flatcolor','noir'].forEach(function (k) { fill(k, 'style4-' + k + '/'); });
+</script>
+</body>
+</html>

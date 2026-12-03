@@ -1,0 +1,11 @@
+node_modules/
+tmp/
+_unused/
+store/
+*.log
+edge-*
+
+# 卡面：只提交 webp（png 是原始备份，体积大，云端用不到）
+public/assets/cards/**/*.png
+public/assets/cards/_src/
+public/assets/cards/_orig/

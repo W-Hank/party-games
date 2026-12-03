@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>牌面欣赏 · 同桌</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+  html{background:#F4E9DA}
+  body{margin:0;padding:18px 14px 44px;color:#2A2320;position:relative;min-height:100vh;
+       background-color:#F4E9DA;background-image:url('/assets/bg/bg-paper.png');
+       background-size:cover;background-position:center top;background-attachment:fixed;background-repeat:no-repeat;
+       font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  h1{font-size:19px;margin:0 0 4px}
+  .sub{font-size:12.5px;color:#8a8078;margin:0 0 16px}
+  h2{font-size:14px;margin:22px 0 8px;display:flex;align-items:baseline;gap:8px}
+  h2 span{font-size:11.5px;color:#8a8078;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+  .grid.wide{grid-template-columns:repeat(3,1fr)}
+  .art{border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 6px 16px rgba(74,52,32,.12);
+       cursor:zoom-in;transition:transform .14s}
+  .art:active{transform:scale(.97)}
+  .art img{width:100%;display:block;aspect-ratio:8/11;object-fit:cover}
+  .cap{font-size:10px;color:#8a8078;padding:4px 2px;text-align:center;font-weight:700}
+  .back{display:inline-block;margin-bottom:12px;font-size:12.5px;color:#12B5A5;text-decoration:none;font-weight:700}
+  /* lb-v2：放大层居中 + 毛玻璃背景 */
+  .lb{position:fixed;inset:0;background:rgba(24,16,10,.72);display:none;place-items:center;z-index:120;
+      padding:22px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .lb.on{display:grid}
+  .lb img{max-width:100%;max-height:82vh;border-radius:16px;
+      box-shadow:0 30px 80px rgba(0,0,0,.55);background:#FFF7EF;
+      animation:lbpop .2s cubic-bezier(.2,.9,.3,1.1)}
+  @keyframes lbpop{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
+  .lb .x{position:absolute;top:16px;right:16px;width:38px;height:38px;border-radius:50%;
+      display:grid;place-items:center;background:rgba(255,247,239,.92);color:#2A2320;
+      font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+/* glass */
+  body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+      background:linear-gradient(180deg,rgba(255,247,239,.28) 0%,rgba(255,247,239,.40) 45%,rgba(255,247,239,.52) 100%)}
+  body > *:not(.lb){position:relative;z-index:1}
+  .art{background:rgba(255,253,249,.56);
+      -webkit-backdrop-filter:blur(9px) saturate(1.08);backdrop-filter:blur(9px) saturate(1.08);
+      border:1px solid rgba(255,255,255,.72);
+      box-shadow:0 1px 0 rgba(255,255,255,.9) inset, 0 12px 30px rgba(74,52,32,.14)}
+  .art img{background:#F1E7D9}
+  h1,h2,.sub,.back{text-shadow:0 1px 0 rgba(255,255,255,.6)}
+</style>
+</head>
+<body>
+<a class="back" href="/">‹ 回游戏列表</a>
+<h1>牌面欣赏</h1>
+<p class="sub">点任意一张放大看。同一个牌组用的是同一套版式；想看别的画风，去 <a href="/styles.html" style="color:#12B5A5;font-weight:700">画风对比</a>。</p>
+
+<h2>情书 <span>8 张 · 卫兵到公主</span></h2>
+<div class="grid" id="g-ll"></div>
+
+<h2>爆炸猫 <span>8 张 · 单独一套涂鸦画风</span></h2>
+<div class="grid" id="g-x"></div>
+
+<h2>身份牌 <span>12 张 · 统一拱形窗版式</span></h2>
+<div class="grid" id="g-id"></div>
+
+<h2>卡坦地形 <span>6 张 · 同一地平线</span></h2>
+<div class="grid wide" id="g-cat"></div>
+
+<div class="lb" id="lb"><span class="x">×</span><img alt=""></div>
+
+<script>
+var LL = [['ll-01','卫兵'],['ll-02','神父'],['ll-03','男爵'],['ll-04','侍女'],
+          ['ll-05','王子'],['ll-06','国王'],['ll-07','伯爵夫人'],['ll-08','公主']];
+var X = [['cats/x-kitten','爆炸猫'],['cats/x-defuse','拆解'],['cats/x-attack','攻击'],['cats/x-skip','跳过'],
+         ['cats/x-favor','帮助'],['cats/x-shuffle','洗牌'],['cats/x-future','先知'],['cats/x-bottom','摸底']];
+var ID = [['id-merlin','梅林'],['id-percival','派西维尔'],['id-loyal','忠臣'],['id-assassin','刺客'],
+          ['id-morgana','莫甘娜'],['id-mordred','莫德雷德'],['id-oberon','奥伯伦'],['id-minion','爪牙'],
+          ['id-werewolf','狼人'],['id-seer','预言家'],['id-robber','强盗'],['id-troublemaker','捣蛋鬼']];
+var CAT = [['cat-wood','森林·木'],['cat-brick','丘陵·砖'],['cat-sheep','牧场·羊'],
+           ['cat-wheat','麦田·麦'],['cat-ore','矿山·矿'],['cat-desert','沙漠']];
+
+var WEBP_OK = (function () { try { var c = document.createElement('canvas'); c.width = c.height = 1; return c.toDataURL('image/webp').indexOf('data:image/webp') === 0; } catch (e) { return false; } })();
+var EXT = WEBP_OK ? '.webp' : '.png';
+
+function fill(id, list) {
+  document.getElementById(id).innerHTML = list.map(function (p) {
+    return '<div class="art" data-src="/assets/cards/' + p[0] + EXT + '">' +
+      '<img src="/assets/cards/' + p[0] + EXT + '" alt="' + p[1] + '" loading="lazy">' +
+      '<div class="cap">' + p[1] + '</div></div>';
+  }).join('');
+}
+fill('g-ll', LL); fill('g-x', X); fill('g-id', ID); fill('g-cat', CAT);
+
+var lb = document.getElementById('lb');
+var lbImg = lb.querySelector('img');
+document.addEventListener('click', function (e) {
+  var card = e.target.closest('.art');
+  if (card) {
+    lbImg.src = card.dataset.src;
+    lb.classList.add('on');
+    return;
+  }
+  if (e.target === lb || e.target.className === 'x') lb.classList.remove('on');
+});
+</script>
+</body>
+</html>

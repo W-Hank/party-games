@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FFF7EF">
+<title>同桌 · 联机桌游</title>
+<meta name="theme-color" content="#FF5A5F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="app">
+
+  <!-- 1. 选游戏 -->
+  <section id="games" class="screen on">
+    <div class="brand">
+      <div class="dot" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+          <rect x="3.2" y="3.2" width="17.6" height="17.6" rx="4.2"/>
+          <circle cx="8.4" cy="8.4" r="1.25" fill="currentColor" stroke="none"/>
+          <circle cx="15.6" cy="8.4" r="1.25" fill="currentColor" stroke="none"/>
+          <circle cx="12" cy="12" r="1.25" fill="currentColor" stroke="none"/>
+          <circle cx="8.4" cy="15.6" r="1.25" fill="currentColor" stroke="none"/>
+          <circle cx="15.6" cy="15.6" r="1.25" fill="currentColor" stroke="none"/>
+        </svg>
+      </div>
+      <h1>同桌</h1>
+    </div>
+    <p class="sub">挑一张桌子坐下，规则都在这儿</p>
+
+    <div class="searchbar">
+      <input id="gameSearch" type="search" placeholder="搜游戏名，比如 UNO、情书、卡坦">
+      <div class="letterbar" id="letterbar"></div>
+    </div>
+
+    <div class="toplinks">
+      
+      <a id="galleryLink" class="toplink" href="/gallery.html">牌面欣赏 ›</a>
+      <a class="toplink" href="/cards.html">UNO 牌面 ›</a>
+      <a class="toplink" href="/styles.html">画风对比 ›</a>
+    </div>
+
+    <div class="gamelist" id="gamelist">
+      <div class="skeleton">正在读取游戏列表…</div>
+    </div>
+
+  </section>
+
+  <!-- 2. 大厅 -->
+  <section id="lobby" class="screen">
+    <header class="pickhead">
+      <button id="backBtn" class="btn ghost small">‹ 换一个</button>
+      <div class="pickinfo">
+        <b id="pickName">—</b>
+        <span id="pickMeta"></span>
+      </div>
+    </header>
+
+    <button id="rulesBtn" class="btn ghost small" style="margin-bottom:18px">看规则</button>
+
+    <label class="field">
+      <span>你的名字</span>
+      <input id="name" maxlength="12" placeholder="写个外号" autocomplete="nickname">
+    </label>
+
+    <label class="field" id="deckField" hidden>
+      <span>牌组</span>
+      <select id="deck"></select>
+    </label>
+
+    <div class="field" id="styleField" hidden></div>
+    <label class="field" id="variantField" hidden>
+      <span>规则版本</span>
+      <select id="variant"></select>
+    </label>
+
+    <label class="field">
+      <span>房间人数（你当房主时生效）</span>
+      <select id="maxPlayers"></select>
+    </label>
+
+    <div class="row">
+      <button id="createBtn" class="btn primary">开一个房间</button>
+    </div>
+
+    <div class="sep"><span>或者进别人的</span></div>
+
+    <div class="joinrow">
+      <input id="code" maxlength="6" placeholder="房间码" autocapitalize="characters">
+      <button id="joinBtn" class="btn teal">进去</button>
+    </div>
+
+    <div id="lobbyErr" class="err"></div>
+  </section>
+
+  <!-- 3. 规则 -->
+  <section id="rules" class="screen">
+    <header class="pickhead">
+      <button id="rulesBack" class="btn ghost small">‹ 返回</button>
+      <div class="pickinfo">
+        <b id="rulesTitle">规则</b>
+        <span id="rulesMeta"></span>
+      </div>
+    </header>
+    <div id="rulesBody" class="rulesbody"></div>
+  </section>
+
+  <!-- 4. 房间 -->
+  <section id="room" class="screen">
+    <header class="roomhead">
+      <div>
+        <div class="codeLabel"><span id="roomGame">—</span> · <span id="roomCount">0 / 0</span></div>
+        <div class="code" id="roomCode">------</div>
+        <div class="roomVariant" id="roomVariant"></div>
+      </div>
+      <button id="copyBtn" class="btn small">复制邀请</button>
+      <button id="shareBtn" class="btn ghost small">分享图</button>
+      <button id="scoreBtn" class="btn ghost small">今晚战绩</button>
+    </header>
+
+    <div class="seats" id="seats"></div>
+
+    <div class="actions">
+      <button id="readyBtn" class="btn primary">准备</button>
+      <button id="startBtn" class="btn teal" hidden>开始</button>
+      <button id="voiceBtn" class="btn ghost small">开语音</button>
+      <button id="leaveBtn" class="btn ghost small">离开</button>
+    </div>
+
+    <div class="gameArea" id="gameArea" hidden></div>
+
+    <div class="gamebox" id="gamebox" hidden>
+      <div class="gtitle" id="gameboxTitle">开局了</div>
+      <p class="gsub" id="gameboxSub"></p>
+    </div>
+
+    <div class="quickline" id="quickline"></div>
+
+    <div class="chatbox" id="chatbox">
+      <button class="chatToggle" id="chatToggle" type="button">聊天<span id="chatCount"></span><i>▾</i></button>
+      <div class="chatlist" id="chatlist"></div>
+      <div class="chatinput">
+        <input id="chatinput" maxlength="200" placeholder="说点什么">
+        <button id="sendBtn" class="btn small">发送</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

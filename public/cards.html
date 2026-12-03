@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UNO 牌面一览 · 同桌</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+  html{background:#F4E9DA}
+  body{background-color:#F4E9DA;background-image:url('/assets/bg/bg-paper.png');
+       background-size:cover;background-position:center top;background-attachment:fixed;background-repeat:no-repeat;
+       position:relative;min-height:100vh;margin:0;padding:18px 16px 40px;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#2A2320}
+  h1{font-size:20px;margin:0 0 4px}
+  .sub{font-size:13px;color:#8a8078;margin:0 0 18px}
+  h2{font-size:15px;margin:26px 0 10px;display:flex;align-items:center;gap:8px}
+  h2 .tag{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#12B5A5;color:#fff}
+  h2 .tag.mercy{background:#FF5A5F}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:14px}
+  .item{text-align:center;width:76px}
+  .item .cap{font-size:11px;color:#8a8078;margin-top:5px;line-height:1.3}
+  .ucard{width:72px;height:102px}
+  .uglyph{font-size:28px}
+  .ucard.w .uglyph{font-size:22px}
+  .uwheel{width:30px;height:30px}
+  .note{font-size:12.5px;color:#6b635c;line-height:1.8;background:#fff;border-radius:12px;padding:12px 14px;
+        box-shadow:0 4px 14px rgba(0,0,0,.05);margin-bottom:8px}
+  .note b{color:#FF5A5F}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;background:#fff;border-radius:12px;overflow:hidden;
+        box-shadow:0 4px 14px rgba(0,0,0,.05)}
+  th,td{padding:9px 10px;text-align:left;border-bottom:1px solid #F0E7DA}
+  th{background:#FFFBF4;font-size:12px;color:#8a8078}
+  td:first-child{font-weight:700;white-space:nowrap}
+  tr:last-child td{border-bottom:0}
+  .back{display:inline-block;margin-bottom:14px;font-size:13px;color:#12B5A5;text-decoration:none;font-weight:700}
+/* glass */
+  body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+      background:linear-gradient(180deg,rgba(255,247,239,.28) 0%,rgba(255,247,239,.40) 45%,rgba(255,247,239,.52) 100%)}
+  body > *{position:relative;z-index:1}
+  .note{background:rgba(255,253,249,.60);
+      -webkit-backdrop-filter:blur(9px) saturate(1.08);backdrop-filter:blur(9px) saturate(1.08);
+      border:1px solid rgba(255,255,255,.7);
+      box-shadow:0 1px 0 rgba(255,255,255,.9) inset, 0 10px 26px rgba(74,52,32,.12)}
+  table{background:rgba(255,253,249,.62);
+      -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  th{background:rgba(255,251,244,.85)}
+  h1,h2,.sub,.back{text-shadow:0 1px 0 rgba(255,255,255,.6)}
+</style>
+</head>
+<body>
+<a class="back" href="/">‹ 回游戏列表</a>
+<h1>UNO 牌面一览</h1>
+<p class="sub">两种牌组的功能牌放在一起看，形状就是你在游戏里看到的形状</p>
+
+<div class="note">
+  无怜悯共 <b>168 张</b>：数字 0–9 每色每种 2 张（80），跳过 / 反转 / +2 / 弃同色 每色 3 张（各 12），
+  带色 +4 / 跳过所有人 每色 2 张（各 8），反转+4 与轮盘各 8，+6 与 +10 各 4。
+</div>
+
+<div class="note">
+  <b>怎么认牌：</b>左上角小字是点数，中间大图形是这张牌的作用。白底椭圆是 UNO 牌的经典结构，
+  四色斜切＝万能牌（可以指定任何颜色）。
+</div>
+
+<h2>经典 108 张 <span class="tag">基础牌组</span></h2>
+<div class="row" id="classic"></div>
+
+<h2>无怜悯牌组 <span class="tag mercy">狠牌</span></h2>
+<div class="row" id="mercy"></div>
+
+<div class="note">
+  <b>轮盘（颜色轮盘）</b>：打出后由下家挑一个颜色，然后一直摸牌，直到摸到那个颜色为止。摸到的万能牌不算数，继续摸。运气差的时候一口气能摸十几张。<br>
+  <b>反转 +4</b>：官方里它是<b>万能牌</b>（黑底四色），不是彩色牌。打出时指定一个颜色，下家罚 4 张，同时方向反转。<br>
+  <b>带色 +4</b>：这个才是有颜色的 +4，每个颜色 2 张。经典牌里的 +4 是万能，无怜悯里反过来了。
+</div>
+
+<h2>两种牌组差在哪</h2>
+<table>
+  <tr><th>项目</th><th>经典 108 张</th><th>无怜悯</th></tr>
+  <tr><td>数字牌</td><td>0 一张、1–9 各两张</td><td>数量翻倍（0 两张、1–9 各四张）</td></tr>
+  <tr><td>变色 / +4</td><td>四张变色 + 四张 +4</td><td>没有普通变色和普通 +4</td></tr>
+  <tr><td>特殊功能牌</td><td>跳过、反转、+2</td><td>+6、+10、反转+4、跳过所有人</td></tr>
+  <tr><td>淘汰机制</td><td>无</td><td>手牌到 25 张直接出局</td></tr>
+  <tr><td>适合</td><td>第一次玩、人多</td><td>玩腻了想加压力</td></tr>
+</table>
+
+<script>
+var GLYPH = {
+  num: function (v) { return String(v); },
+  skip: function () { return '\u2298'; },
+  rev: function () { return '\u21C4'; },
+  d2: function () { return '+2'; },
+  wild: function () { return '<i class="uwheel"></i>'; },
+  wd4: function () { return '+4'; },
+  cd4: function () { return '+4'; },
+  d6: function () { return '+6'; },
+  d10: function () { return '+10'; },
+  wrev: function () { return '\u21C4+4'; },
+  skipall: function () { return '\u2298\u2298'; },
+  discard: function () { return '\u21CA'; },
+  roulette: function () { return '\u27F3'; }
+};
+var CORNER = { num: 'v', skip: '\u2298', rev: '\u21C4', d2: '+2', wild: 'W', wd4: '+4', cd4: '+4',
+  d6: '+6', d10: '+10', wrev: '\u21C4', skipall: '\u2298\u2298', discard: '\u21CA', roulette: '\u27F3' };
+
+function card(color, kind, val, cap) {
+  var g = GLYPH[kind](val);
+  var co = CORNER[kind] === 'v' ? String(val) : CORNER[kind];
+  return '<div class="item"><div class="ucard ' + color + '">' +
+    '<span class="ucorner">' + co + '</span><span class="uoval"></span>' +
+    '<span class="uglyph">' + g + '</span></div><div class="cap">' + cap + '</div></div>';
+}
+
+var classic = [
+  card('r', 'num', 7, '数字 7'),
+  card('r', 'skip', 0, '跳过 ⊘'),
+  card('y', 'rev', 0, '反转 ⇄'),
+  card('g', 'd2', 0, '+2 抽两张'),
+  card('w', 'wild', 0, '变色'),
+  card('w', 'wd4', 0, '+4 抽四张')
+];
+document.getElementById('classic').innerHTML = classic.join('');
+
+var mercy = [
+  card('w', 'd6', 0, '+6'),
+  card('w', 'd10', 0, '+10'),
+  card('w', 'wrev', 0, '反转 +4·万能'),
+  card('g', 'skipall', 0, '跳过所有人'),
+  card('r', 'discard', 0, '弃同色'),
+  card('w', 'roulette', 0, '轮盘'),
+  card('g', 'cd4', 0, '带色 +4')
+];
+document.getElementById('mercy').innerHTML = mercy.join('');
+</script>
+</body>
+</html>

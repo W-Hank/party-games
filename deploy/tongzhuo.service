@@ -1,0 +1,17 @@
+[Unit]
+Description=Tongzhuo party games (party-games)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/tongzhuo
+ExecStart=/usr/bin/node server.js
+Environment=NODE_ENV=production
+Environment=PORT=3200
+Restart=always
+RestartSec=3
+User=ubuntu
+Group=ubuntu
+
+[Install]
+WantedBy=multi-user.target

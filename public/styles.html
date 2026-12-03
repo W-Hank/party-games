@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>画风对比 · 同桌</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+  html{background:#F4E9DA}
+  body{margin:0;padding:18px 14px 44px;color:#2A2320;position:relative;min-height:100vh;
+       background-color:#F4E9DA;background-image:url('/assets/bg/bg-paper.png');
+       background-size:cover;background-position:center top;background-attachment:fixed;background-repeat:no-repeat;
+       font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  h1{font-size:19px;margin:0 0 4px}
+  .sub{font-size:12.5px;color:#8a8078;margin:0 0 14px;line-height:1.6}
+  .back{display:inline-block;margin-bottom:12px;font-size:12.5px;color:#12B5A5;text-decoration:none;font-weight:700}
+  .cols{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:start}
+  .col{background:#fff;border-radius:14px;padding:8px 8px 10px;box-shadow:0 8px 20px rgba(74,52,32,.10)}
+  .col h3{font-size:13px;margin:0 0 2px;display:flex;align-items:center;gap:5px}
+  .col .tag{font-size:10px;color:#8a8078;font-weight:600;display:block;margin-bottom:7px;line-height:1.5}
+  .col .btnrow{display:flex;gap:3px;margin-bottom:8px;flex-wrap:wrap}
+  .col button{font:inherit;font-size:10px;font-weight:700;border:0;border-radius:999px;
+       padding:4px 8px;background:#F1E7D9;color:#7A5A2E;cursor:pointer}
+  .col button.on{background:#12B5A5;color:#fff}
+  .thumbs{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+  .thumbs img{width:100%;display:block;border-radius:7px;aspect-ratio:8/11;object-fit:cover;cursor:zoom-in;
+       background:#F1E7D9;box-shadow:0 2px 6px rgba(74,52,32,.14)}
+  .sec{margin-top:22px}
+  .sec h2{font-size:14px;margin:0 0 8px}
+  table{width:100%;border-collapse:collapse;font-size:11.5px}
+  th,td{padding:6px 5px;border-bottom:1px solid #EFE4D6;text-align:center}
+  th:first-child,td:first-child{text-align:left}
+  .yes{color:#12B5A5;font-weight:800}
+  .no{color:#C9BCAE}
+  .note{font-size:11.5px;color:#8a8078;line-height:1.7;margin-top:10px}
+  /* lb-v2：放大层居中 + 毛玻璃背景 */
+  .lb{position:fixed;inset:0;background:rgba(24,16,10,.72);display:none;place-items:center;z-index:120;
+      padding:22px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .lb.on{display:grid}
+  .lb img{max-width:100%;max-height:82vh;border-radius:16px;
+      box-shadow:0 30px 80px rgba(0,0,0,.55);background:#FFF7EF;
+      animation:lbpop .2s cubic-bezier(.2,.9,.3,1.1)}
+  @keyframes lbpop{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
+  .lb .x{position:absolute;top:16px;right:16px;width:38px;height:38px;border-radius:50%;
+      display:grid;place-items:center;background:rgba(255,247,239,.92);color:#2A2320;
+      font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#2A2320;color:#fff;
+       font-size:12px;padding:8px 14px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:120}
+  .toast.on{opacity:1}
+  @media(max-width:520px){.cols{grid-template-columns:repeat(2,1fr)}}
+/* glass：面板半透，让彩绘背景透上来；图本身保持实色 */
+  body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+      background:linear-gradient(180deg,rgba(255,247,239,.28) 0%,rgba(255,247,239,.40) 45%,rgba(255,247,239,.52) 100%)}
+  body > *:not(.lb):not(.toast){position:relative;z-index:1}
+  .col{background:rgba(255,253,249,.56)!important;
+       -webkit-backdrop-filter:blur(9px) saturate(1.08);backdrop-filter:blur(9px) saturate(1.08);
+       border:1px solid rgba(255,255,255,.72);
+       box-shadow:0 1px 0 rgba(255,255,255,.9) inset, 0 12px 30px rgba(74,52,32,.14)!important}
+  .thumbs img{background:#F1E7D9}
+  table{background:rgba(255,253,249,.62)!important;
+       -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  th{background:rgba(255,251,244,.85)!important}
+  th,td{border-bottom-color:rgba(240,231,218,.85)}
+  .note,.sub,h1,.back{text-shadow:0 1px 0 rgba(255,255,255,.6)}
+</style>
+</head>
+<body>
+<a class="back" href="/">← 回游戏列表</a>
+<h1>画风对比</h1>
+<p class="sub">同一批牌，四种画法。列下面四个按钮分别对应情书、阿瓦隆身份牌、狼人身份牌、卡坦地形——点哪个就设哪个。爆炸猫只有一套，不在这里。</p>
+
+<div class="cols" id="cols"></div>
+
+<div class="sec">
+  <h2>哪套画风有图</h2>
+  <table>
+    <tr><th>牌组</th><th>平涂</th><th>油画</th><th>墨线</th><th>双色</th></tr>
+    <tr><td>情书 8 张</td><td class="yes">有</td><td class="yes">有</td><td class="yes">有</td><td class="yes">有</td></tr>
+    <tr><td>身份牌 12 张</td><td class="yes">有</td><td class="yes">有</td><td class="yes">有</td><td class="yes">有</td></tr>
+    <tr><td>卡坦地形 6 张</td><td class="yes">有</td><td class="yes">有</td><td class="yes">有</td><td class="yes">有</td></tr>
+  </table>
+  <p class="note">四种画风覆盖情书 8 张、身份牌 12 张、卡坦地形 6 张。爆炸猫单独一套涂鸦画风，不参与切换。</p>
+</div>
+
+<div class="lb" id="lb"><span class="x" id="lbx">✕</span><img id="lbimg" alt=""></div>
+<div class="toast" id="toast"></div>
+
+<script>
+var STYLES = [
+  { id: 'flatcolor', name: '平涂插画', tag: '默认 · 色块干净，缩到 50px 也认得出' },
+  { id: 'painterly', name: '油画', tag: '笔触厚、边缘松，远看有气氛' },
+  { id: 'inkdark', name: '墨线', tag: '黑白为主，靠线吃饭' },
+  { id: 'noir', name: '双色印刷', tag: '两色叠印，复古卡片感' }
+];
+var LL = [1, 2, 3, 4, 5, 6, 7, 8];
+var X = [];
+var ID = ['id-merlin', 'id-assassin', 'id-werewolf'];
+var CAT = ['cat-wood', 'cat-brick'];
+
+var WEBP_OK = (function () { try { var c = document.createElement('canvas'); c.width = c.height = 1; return c.toDataURL('image/webp').indexOf('data:image/webp') === 0; } catch (e) { return false; } })();
+var EXT = WEBP_OK ? '.webp' : '.png';
+
+function src(style, name) {
+  return style === 'flatcolor'
+    ? '/assets/cards/' + name + EXT
+    : '/assets/cards/style4-' + style + '/' + name + EXT;
+}
+
+function key(id) { return 'cardStyle:' + id; }
+function cur(id) {
+  try { return localStorage.getItem(key(id)) || 'flatcolor'; } catch (e) { return 'flatcolor'; }
+}
+
+var html = STYLES.map(function (s) {
+  var imgs = LL.map(function (n) { return '<img src="' + src(s.id, 'll-0' + n) + '" alt="" loading="lazy" data-s="' + s.id + '">'; }).join('') +
+    ID.map(function (n) { return '<img src="' + src(s.id, n) + '" alt="" loading="lazy" data-s="' + s.id + '">'; }).join('') +
+    CAT.map(function (n) { return '<img src="' + src(s.id, n) + '" alt="" loading="lazy" data-s="' + s.id + '">'; }).join('');
+  return '<div class="col" data-id="' + s.id + '">' +
+    '<h3>' + s.name + '</h3><span class="tag">' + s.tag + '</span>' +
+    '<div class="btnrow">' +
+    '<button data-deck="love-letter">情书</button>' +
+    '<button data-deck="avalon">阿瓦隆</button>' +
+    '<button data-deck="onuw">狼人</button>' +
+    '<button data-deck="catan">地形</button>' +
+    '</div>' +
+    '<div class="thumbs">' + imgs + '</div></div>';
+}).join('');
+
+document.getElementById('cols').innerHTML = html;
+
+function paint() {
+  Array.prototype.forEach.call(document.querySelectorAll('.col'), function (col) {
+    var sid = col.dataset.id;
+    Array.prototype.forEach.call(col.querySelectorAll('button'), function (b) {
+      b.classList.toggle('on', cur(b.dataset.deck) === sid);
+    });
+  });
+}
+paint();
+
+var toast = document.getElementById('toast');
+function say(t) { toast.textContent = t; toast.classList.add('on'); setTimeout(function () { toast.classList.remove('on'); }, 1400); }
+
+document.getElementById('cols').onclick = function (e) {
+  var b = e.target.closest('button');
+  if (b) {
+    var col = b.closest('.col');
+    try { localStorage.setItem(key(b.dataset.deck), col.dataset.id); } catch (err) { }
+    paint();
+    var DECK_NAME = { 'love-letter': '情书', 'avalon': '阿瓦隆身份牌', 'onuw': '狼人身份牌', 'catan': '卡坦地形' };
+    say('已设：' + (DECK_NAME[b.dataset.deck] || b.dataset.deck) + ' → ' + col.querySelector('h3').textContent);
+    return;
+  }
+  var img = e.target.closest('img');
+  if (img) {
+    document.getElementById('lbimg').src = img.src;
+    document.getElementById('lb').classList.add('on');
+  }
+};
+document.getElementById('lb').onclick = function () { this.classList.remove('on'); };
+</script>
+</body>
+</html>
